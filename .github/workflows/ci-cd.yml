@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Lint et tests
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
 
     steps:
@@ -31,12 +31,28 @@ jobs:
       - name: Lint
         run: ruff check .
 
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
       - name: Run tests
         run: pytest -v
 
   build-push:
     name: Build et publication Docker Hub
-    needs: test
+    needs: [lint, tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
